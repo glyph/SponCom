@@ -75,6 +75,8 @@ def reactive(
 
     return cmd
 
+def showSponsor(sponsor: Sponsor)->None:
+    echo(f"{sponsor.current=} {sponsor.name=} {sponsor.level=} {sponsor.id=}")
 
 @main.command()
 @reactive
@@ -82,7 +84,7 @@ async def list(reactor: object) -> None:
     async with transaction(driver) as t:
         db = SponsorAccessor(t)
         async for sponsor in db.sponsors():
-            echo(f"{sponsor.current=} {sponsor.name=} {sponsor.level=} {sponsor.id=}")
+            showSponsor(sponsor)
 
 
 async def aenumerate(ai: AsyncIterable[T], start=0) -> AsyncIterable[tuple[int, T]]:
@@ -182,8 +184,10 @@ async def level_history(reactor: object) -> None:
 async def add(reactor: object, name: str, level: int) -> None:
     async with transaction(driver) as t:
         # print(f"adding sponsor <{name}> at <{level}>")
-        await Sponsor(SponsorAccessor(t), name, level).save()
+        sponsor = Sponsor(SponsorAccessor(t), name, level)
+        await sponsor.save()
         echo("saved!")
+        showSponsor(sponsor)
 
 
 @main.command()
